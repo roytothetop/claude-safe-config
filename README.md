@@ -12,12 +12,13 @@
 - 最新版：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@main/claude-safe.conf`
 - 固定版本：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.0.0/claude-safe.conf`
 
-## Shadowrocket 一键导入链接
+## Shadowrocket 一键导入链接（用 iPhone 系统相机扫码或 Safari 打开）
 ```text
-shadowrocket://config/add/https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.0.0/claude-safe.conf
+shadowrocket://config/add?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Froytothetop%2Fclaude-safe-config%40v1.0.0%2Fclaude-safe.conf
 ```
 
 ## 使用步骤
-1. 点击上方一键导入链接（或使用小火箭扫码），在「配置」页点击 `claude-safe.conf` → **使用配置**。
-2. 首页选择你的静态住宅 IP（链式节点），保持全局路由为 **配置** 或 **代理**，重连开关。
-3. 使用完成后，在「配置」页点回自己原来的 `default.conf` → **使用配置** 即可无缝恢复日常规则。
+1. **方式 A（推荐，一键导入）**：用 iPhone **系统相机** 扫描二维码（或 Safari 打开上方链接）→ 弹提示「在 Shadowrocket 中打开」→ 自动下载到「配置」页的 **远程文件** 中 → 点击 `claude-safe.conf` → **使用配置**。
+2. **方式 B（手动粘贴，100% 通用）**：打开小火箭底部 **「配置」** → 右上角 **`+`** → 粘贴直链 `https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.0.0/claude-safe.conf` → 点 **下载** → 点击 `claude-safe.conf` → **使用配置**。
+3. 首页选择你的静态住宅 IP（链式节点），保持全局路由为 **配置** 或 **代理**，重连开关。
+4. 使用完成后，在「配置」页点回自己原来的 `default.conf` → **使用配置** 即可无缝恢复日常规则。
