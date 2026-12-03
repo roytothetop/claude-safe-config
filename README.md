@@ -1,24 +1,26 @@
-# Claude Safe Profile for Shadowrocket
+# Claude Safe Profile (iOS & Android)
 
-面向 iPhone Shadowrocket（小火箭）的独立防泄露配置文件，用于配合静态住宅 IP 订阅或访问高风控海外服务。不会覆盖用户原有的 `default.conf`，用完可随时切回。
+面向 iPhone **Shadowrocket（小火箭）** 与安卓 **FlClash / Clash Meta for Android** 的独立防泄露配置，用于配合静态住宅 IP 访问高风控海外服务。不会覆盖日常原有配置，用完可随时切回。
 
 ## 核心防护项
-- `ipv6 = false` / `prefer-ipv6 = false`：彻底关闭 IPv6，避免国内运营商或代理 IPv6 泄露
-- `dns-server = https://1.1.1.1/dns-query, 1.1.1.1` + `dns-fallback = false` + `dns-direct-system = false`：禁用系统 DNS 回落，杜绝国内运营商 DNS 泄露
-- `udp-policy-not-supported-behaviour = REJECT`：节点关闭 UDP 转发时直接拒绝 UDP，杜绝 WebRTC STUN 真实 IP 泄露
-- `FINAL,PROXY`：仅放行局域网，其余流量 100% 强制走代理出口
+
+- **IPv6 防泄露**：iOS 端关闭 `ipv6` / `prefer-ipv6`；安卓 Mihomo 端显式设置 `ipv6: false` 与 `dns.ipv6: false`，避免本地运营商或中转 IPv6 泄露。
+- **DNS 防泄露**：强制使用加密远程 DoH（`https://1.1.1.1/dns-query`、`tcp://1.1.1.1`），iOS 端禁用系统 DNS 回落（`dns-fallback = false`、`dns-direct-system = false`），安卓端启用 `enhanced-mode: fake-ip` 与 `respect-rules: true`（`proxy: DIRECT` 保障订阅拉取不死锁）。
+- **WebRTC / UDP 防泄露**：静态出口强制 `udp: false` / `udp=0`，并禁止非 53 端口的 UDP 流量（iOS `udp-policy-not-supported-behaviour = REJECT`；安卓 `AND,((NETWORK,UDP),(NOT,((DST-PORT,53)))),REJECT`）。
+- **全量强制出海**：仅放行私有局域网 IP 段，其余 100% 流量强制走静态住宅出口（iOS `FINAL,PROXY`；安卓 `MATCH,🎯 静态出口`），无漏网风控域名。
+
+## 双端自适应配置页（GitHub Pages）
+
+- 扫码 / 浏览器打开（自动识别 iPhone / 安卓系统）：https://roytothetop.github.io/claude-safe-config/
 
 ## 远程直链（jsDelivr CDN）
-- 最新版：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@main/claude-safe.conf`
-- 固定版本：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.0.0/claude-safe.conf`
 
-## Shadowrocket 一键导入链接（用 iPhone 系统相机扫码或 Safari 打开）
-```text
-shadowrocket://config/add?url=https%3A%2F%2Fcdn.jsdelivr.net%2Fgh%2Froytothetop%2Fclaude-safe-config%40v1.0.0%2Fclaude-safe.conf
-```
-
-## 使用步骤
-1. **方式 A（推荐，一键导入）**：用 iPhone **系统相机** 扫描二维码（或 Safari 打开上方链接）→ 弹提示「在 Shadowrocket 中打开」→ 自动下载到「配置」页的 **远程文件** 中 → 点击 `claude-safe.conf` → **使用配置**。
-2. **方式 B（手动粘贴，100% 通用）**：打开小火箭底部 **「配置」** → 右上角 **`+`** → 粘贴直链 `https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.0.0/claude-safe.conf` → 点 **下载** → 点击 `claude-safe.conf` → **使用配置**。
-3. 首页选择你的静态住宅 IP（链式节点），保持全局路由为 **配置** 或 **代理**，重连开关。
-4. 使用完成后，在「配置」页点回自己原来的 `default.conf` → **使用配置** 即可无缝恢复日常规则。
+- **iPhone 小火箭（Shadowrocket `.conf`）**：
+  - 最新版：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@main/claude-safe.conf`
+  - 固定版本：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.1.0/claude-safe.conf`（`@v1.0.0` 链接保持兼容）
+- **安卓 FlClash / Clash Meta（通用防泄露 YAML 模板）**：
+  - 最新版：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@main/claude-safe-clash.yaml`
+  - 固定版本：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.1.0/claude-safe-clash.yaml`
+- **安卓 FlClash（覆写脚本，直接复用现有手机订阅）**：
+  - 最新版：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@main/claude-safe-override.js`
+  - 固定版本：`https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.1.0/claude-safe-override.js`

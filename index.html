@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none';"
+  >
+  <title>ClaudeVault 移动端防泄露配置 · iOS &amp; Android</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Light tokens */
+      --bg-light: #f6f7f9;
+      --surface-light: #ffffff;
+      --surface-subtle-light: #f0f2f6;
+      --border-light: rgba(15, 23, 42, 0.12);
+      --fg-light: #0f172a;
+      --muted-light: #475569;
+      --accent-light: #2563eb;
+      --accent-fg-light: #ffffff;
+      --accent-soft-light: rgba(37, 99, 235, 0.1);
+      --success-light: #059669;
+      --success-fg-light: #ffffff;
+      --success-soft-light: rgba(5, 150, 105, 0.12);
+      --warn-bg-light: #fffbeb;
+      --warn-border-light: rgba(217, 119, 6, 0.35);
+      --warn-fg-light: #92400e;
+      --danger-light: #dc2626;
+      --danger-fg-light: #ffffff;
+      --code-bg-light: #f1f5f9;
+
+      /* Dark tokens */
+      --bg-dark: #0f1117;
+      --surface-dark: #181c26;
+      --surface-subtle-dark: #1f2431;
+      --border-dark: rgba(255, 255, 255, 0.12);
+      --fg-dark: #f1f5f9;
+      --muted-dark: #94a3b8;
+      --accent-dark: #60a5fa;
+      --accent-fg-dark: #081226;
+      --accent-soft-dark: rgba(96, 165, 250, 0.14);
+      --success-dark: #34d399;
+      --success-fg-dark: #052e1e;
+      --success-soft-dark: rgba(52, 211, 153, 0.14);
+      --warn-bg-dark: rgba(245, 158, 11, 0.12);
+      --warn-border-dark: rgba(245, 158, 11, 0.35);
+      --warn-fg-dark: #fcd34d;
+      --danger-dark: #f87171;
+      --danger-fg-dark: #2a0606;
+      --code-bg-dark: #111520;
+
+      /* Fallback values for browsers without light-dark() */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-subtle: var(--surface-subtle-light);
+      --border: var(--border-light);
+      --fg: var(--fg-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-fg: var(--accent-fg-light);
+      --accent-soft: var(--accent-soft-light);
+      --success: var(--success-light);
+      --success-fg: var(--success-fg-light);
+      --success-soft: var(--success-soft-light);
+      --warn-bg: var(--warn-bg-light);
+      --warn-border: var(--warn-border-light);
+      --warn-fg: var(--warn-fg-light);
+      --danger: var(--danger-light);
+      --danger-fg: var(--danger-fg-light);
+      --code-bg: var(--code-bg-light);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-subtle: var(--surface-subtle-dark);
+        --border: var(--border-dark);
+        --fg: var(--fg-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-fg: var(--accent-fg-dark);
+        --accent-soft: var(--accent-soft-dark);
+        --success: var(--success-dark);
+        --success-fg: var(--success-fg-dark);
+        --success-soft: var(--success-soft-dark);
+        --warn-bg: var(--warn-bg-dark);
+        --warn-border: var(--warn-border-dark);
+        --warn-fg: var(--warn-fg-dark);
+        --danger: var(--danger-dark);
+        --danger-fg: var(--danger-fg-dark);
+        --code-bg: var(--code-bg-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --fg: light-dark(var(--fg-light), var(--fg-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+        --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+        --success: light-dark(var(--success-light), var(--success-dark));
+        --success-fg: light-dark(var(--success-fg-light), var(--success-fg-dark));
+        --success-soft: light-dark(var(--success-soft-light), var(--success-soft-dark));
+        --warn-bg: light-dark(var(--warn-bg-light), var(--warn-bg-dark));
+        --warn-border: light-dark(var(--warn-border-light), var(--warn-border-dark));
+        --warn-fg: light-dark(var(--warn-fg-light), var(--warn-fg-dark));
+        --danger: light-dark(var(--danger-light), var(--danger-dark));
+        --danger-fg: light-dark(var(--danger-fg-light), var(--danger-fg-dark));
+        --code-bg: light-dark(var(--code-bg-light), var(--code-bg-dark));
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 18px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .os-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .notice-banner {
+      margin: 14px 0;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-fg);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .notice-banner[hidden] {
+      display: none;
+    }
+
+    /* Tabs */
+    .tabs {
+      margin-top: 16px;
+    }
+
+    .tablist {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+
+    .tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      padding: 10px 16px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    [role="tab"]:hover {
+      color: var(--fg);
+    }
+
+    [role="tab"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 8px;
+    }
+
+    [role="tab"][aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 8px 0;
+      border-block-end: 2.5px solid var(--accent);
+    }
+
+    .panels {
+      display: grid;
+    }
+
+    /* Keep role="tabpanel" free of padding/border/background per hidden="until-found" guidance */
+    [role="tabpanel"] {
+      grid-area: 1 / 1;
+      min-width: 0;
+    }
+
+    .panel-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      color: var(--fg);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .pill-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: transparent;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .url-box {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--fg);
+      word-break: break-all;
+      user-select: all;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .copy-control {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-inline-size: 24px;
+      min-block-size: 40px;
+      padding: 8px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--fg);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: var(--accent-fg);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .copy-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .copy-btn .icon-check {
+      display: none;
+    }
+
+    .copy-btn[data-copied] .icon-copy {
+      display: none;
+    }
+
+    .copy-btn[data-copied] .icon-check {
+      display: block;
+    }
+
+    .copy-btn[data-copied] {
+      background: var(--success);
+      border-color: transparent;
+      color: var(--success-fg);
+    }
+
+    .copy-btn[data-failed] {
+      background: var(--danger);
+      border-color: transparent;
+      color: var(--danger-fg);
+    }
+
+    .copy-tip {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--success);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .copy-btn[data-copied] + .copy-tip {
+      opacity: 1;
+      color: var(--success);
+    }
+
+    .copy-btn[data-failed] + .copy-tip {
+      opacity: 1;
+      color: var(--danger);
+    }
+
+    .steps {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+    }
+
+    .steps code,
+    .card-desc code,
+    details code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--fg);
+    }
+
+    .tip-note {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Accordion using native details/summary */
+    .accordion {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details {
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0 16px;
+    }
+
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--fg);
+      cursor: pointer;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: "";
+      inline-size: 0.7em;
+      block-size: 0.7em;
+      flex-shrink: 0;
+      background-color: currentColor;
+      clip-path: polygon(25% 12%, 82% 50%, 25% 88%, 16% 78%, 62% 50%, 16% 22%);
+      rotate: 0deg;
+    }
+
+    details[open] > summary::before {
+      rotate: 90deg;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      summary::before {
+        transition: rotate 0.2s ease;
+      }
+
+      details::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.25s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details:not([open])::details-content {
+      block-size: 0;
+    }
+
+    .details-body {
+      padding: 2px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .shield-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 480px) {
+      .copy-control {
+        width: 100%;
+      }
+      .copy-control .btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div class="brand-row">
+        <span class="brand-badge">ClaudeVault 移动端配置</span>
+        <span id="detected-os" class="os-badge">自动识别设备中…</span>
+      </div>
+      <h1>手机端防泄露配置获取</h1>
+      <p class="subtitle">
+        纯静态公开模板（不含任何私密静态 IP 或账密）。请在客户端导完防泄露规则后，结合 ClaudeVault 桌面端的离线静态节点一并使用。
+      </p>
+    </header>
+
+    <div id="wechat-notice" class="notice-banner" hidden>
+      当前在微信内打开：若仅需点击「一键复制直链」可直接操作；若需点击下载 <code>.yaml</code> / <code>.js</code> 文件，请点右上角 <strong>···</strong> 选择「在默认浏览器中打开」。
+    </div>
+
+    <div class="tabs">
+      <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="选择手机系统">
+        <button type="button" id="tab-ios" role="tab" aria-selected="true" focusgroupstart>
+          iPhone 小火箭
+        </button>
+        <button type="button" id="tab-android" role="tab" aria-selected="false">
+          安卓 FlClash / Clash Meta
+        </button>
+      </div>
+
+      <div class="panels">
+        <!-- iOS Shadowrocket Panel -->
+        <section id="panel-ios" role="tabpanel" aria-labelledby="tab-ios">
+          <div class="panel-inner">
+            <article class="card">
+              <div class="card-head">
+                <h2 class="card-title">Shadowrocket 防泄露配置（claude-safe.conf）</h2>
+                <span class="pill pill-success">推荐 · 不覆盖原有配置</span>
+              </div>
+              <p class="card-desc">
+                自动关闭 IPv6、禁用系统 DNS 回落、节点不支持 UDP 时直接拒绝（防 WebRTC 泄露），并将非局域网流量 100% 强制通过静态住宅出口。
+              </p>
+
+              <pre id="ios-conf-url" class="url-box">https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.1.0/claude-safe.conf</pre>
+
+              <div class="action-row">
+                <span class="copy-control">
+                  <button
+                    type="button"
+                    class="btn btn-primary copy-btn"
+                    command="--copy"
+                    commandfor="ios-conf-url"
+                  >
+                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>一键复制防泄露配置直链</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+
+              <ol class="steps">
+                <li>先在电脑 ClaudeVault 用<strong>小火箭左上角扫一扫</strong>扫描左侧离线码导入静态住宅 IP 节点；若使用链式模式，点该节点右侧 <code>ⓘ → 代理通过</code> 选中你手机小火箭里的前置节点。</li>
+                <li>点击上方<strong>「一键复制防泄露配置直链」</strong>。</li>
+                <li>打开 Shadowrocket 底部 <strong>「配置」</strong> → 右上角 <strong><code>+</code></strong> → 粘贴直链点 <strong>下载</strong> → 点击 <code>claude-safe.conf</code> 选择 <strong>使用配置</strong>。</li>
+              </ol>
+
+              <div class="tip-note">
+                用完切回日常规则时，只需在「配置」页重新点选你原来的 <code>default.conf → 使用配置</code> 即可无缝还原。
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Android FlClash / Clash Meta Panel -->
+        <section id="panel-android" role="tabpanel" aria-labelledby="tab-android" hidden="until-found">
+          <div class="panel-inner">
+            <article class="card">
+              <div class="card-head">
+                <h2 class="card-title">安卓防泄露配置模板（claude-safe-clash.yaml）</h2>
+                <span class="pill pill-success">FlClash &amp; Clash Meta 通用</span>
+              </div>
+              <p class="card-desc">
+                专为安卓 Mihomo 内核定制：强制 <code>ipv6: false</code>、远程 DoH + <code>fake-ip</code>、封禁非 53 端口 UDP，并内置 <code>🚀 前置中转</code> 与 <code>🎯 静态出口</code> 链式结构。
+              </p>
+
+              <pre id="android-yaml-url" class="url-box">https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.1.0/claude-safe-clash.yaml</pre>
+
+              <div class="action-row">
+                <span class="copy-control">
+                  <button
+                    type="button"
+                    class="btn btn-primary copy-btn"
+                    command="--copy"
+                    commandfor="android-yaml-url"
+                  >
+                    <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span>一键复制配置直链</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+
+                <a class="btn btn-secondary" href="./claude-safe-clash.yaml" download="claude-safe-clash.yaml">
+                  下载 .yaml 模板
+                </a>
+              </div>
+
+              <ol class="steps">
+                <li>复制上方链接（在 FlClash / Clash Meta「配置 → <code>+</code> → URL 导入」粘贴下载），或直接下载 <code>.yaml</code> 后从本地文件导入。</li>
+                <li>进入该配置的编辑界面，填写两处：<code>proxy-providers.MobileAirport.url</code> 填入你手机的机场订阅链接（可在现有订阅编辑页复制），并将 <code>proxies</code> 替换为桌面端 ClaudeVault 复制的 <strong>「Clash 节点」</strong>。</li>
+                <li>保存并启用本配置（若直连静态 IP 无需中转，可删掉 <code>proxy-providers</code> 与 <code>dialer-proxy</code> 行）。</li>
+                <li>回到 VPN <strong>「代理」</strong>页，在 <code>🚀 前置中转</code> 分组里随时点选你手机上顺畅的前置机场节点，确认 <code>🎯 静态出口</code> 选中 <code>🇺🇸 静态住宅出口</code> 即可。</li>
+              </ol>
+            </article>
+
+            <section class="accordion" aria-label="安卓进阶与核验说明">
+              <details>
+                <summary>FlClash 已有生效订阅、不想再填订阅链接？改用覆写脚本</summary>
+                <div class="details-body">
+                  <p style="margin:0;">
+                    因为 Clash / Mihomo 内核中不同配置文件相互隔离，单独新建的 <code>.yaml</code> 无法跨文件读取另一份订阅里的节点。如果你使用的是 <strong>FlClash</strong>，可以通过 <strong>JS 覆写脚本</strong> 直接把防泄露规则与静态出口叠加到你正在使用的机场订阅上（无需重复填订阅链接，取消勾选即可还原；官方 Clash Meta for Android 暂不支持 JS 覆写，请用上方 <code>.yaml</code> 方案）。
+                  </p>
+
+                  <pre id="android-js-url" class="url-box">https://cdn.jsdelivr.net/gh/roytothetop/claude-safe-config@v1.1.0/claude-safe-override.js</pre>
+
+                  <div class="action-row">
+                    <span class="copy-control">
+                      <button
+                        type="button"
+                        class="btn btn-secondary copy-btn"
+                        command="--copy"
+                        commandfor="android-js-url"
+                      >
+                        <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span>一键复制覆写脚本直链</span>
+                      </button>
+                      <span class="copy-tip" role="status"></span>
+                    </span>
+
+                    <a class="btn btn-secondary" href="./claude-safe-override.js" download="claude-safe-override.js">
+                      下载 .js 模板
+                    </a>
+                  </div>
+
+                  <ol class="steps">
+                    <li>打开 FlClash → <strong>「工具 / 进阶配置 → 脚本」</strong>，通过 URL 或本地新建导入脚本。</li>
+                    <li>把脚本顶部 <code>STATIC_EXIT</code> 的 <code>server</code> / <code>port</code> / <code>username</code> / <code>password</code> 改为你的静态 IP。</li>
+                    <li>进入你现有的手机机场订阅 → <strong>「覆写 / 脚本」</strong> 勾选启用该脚本并更新/重载订阅，即可在「代理」页直接选用现有节点作为 <code>🚀 前置中转</code>。</li>
+                  </ol>
+                </div>
+              </details>
+
+              <details>
+                <summary>四重防泄露核心保护说明</summary>
+                <div class="details-body">
+                  <ul class="shield-list">
+                    <li><strong>IPv6 零泄露</strong>：关闭隧道与 DNS 的 IPv6 解析与转发，避免本机宽带或蜂窝 IPv6 暴露真实位置。</li>
+                    <li><strong>DNS 零回落</strong>：全部境外与未知域名走远程加密 1.1.1.1 DoH，不回落本地运营商 DNS。</li>
+                    <li><strong>WebRTC / QUIC 拦截</strong>：静态落地节点禁用 UDP，并在规则层直接 <code>REJECT</code> 非 53 端口 UDP 请求。</li>
+                    <li><strong>全量强制出海</strong>：不依赖不完整的域名分流表，除内网保留地址外 100% 强制从静态住宅 IP 出口。</li>
+                  </ul>
+                </div>
+              </details>
+            </section>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer class="footer">
+      ClaudeVault Safe Config · 开源防泄露配置分发页（纯本地零上报）
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = new Map([
+        ['tab-ios', document.getElementById('panel-ios')],
+        ['tab-android', document.getElementById('panel-android')],
+      ]);
+      const supportsFocusgroup = Object.hasOwn(HTMLElement.prototype, 'focusGroup');
+
+      function selectTab(nextTab, { focus = false, scroll = true } = {}) {
+        if (!nextTab) return;
+        for (const tab of tabs) {
+          const isSelected = tab === nextTab;
+          tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          tab.toggleAttribute('focusgroupstart', isSelected);
+          if (!supportsFocusgroup) {
+            tab.tabIndex = isSelected ? 0 : -1;
+          }
+          const panel = panels.get(tab.id);
+          if (panel) {
+            if (isSelected) {
+              panel.hidden = false;
+            } else {
+              panel.hidden = 'until-found';
+            }
+          }
+        }
+        if (scroll) {
+          nextTab.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+        }
+        if (focus) {
+          nextTab.focus();
+        }
+      }
+
+      for (const tab of tabs) {
+        tab.addEventListener('click', () => selectTab(tab));
+      }
+
+      // Keyboard fallback only when native focusgroup is unsupported
+      if (!supportsFocusgroup) {
+        for (const tab of tabs) {
+          tab.tabIndex = tab.getAttribute('aria-selected') === 'true' ? 0 : -1;
+        }
+        const tablist = document.querySelector('[role="tablist"]');
+        tablist?.addEventListener('keydown', (event) => {
+          const currentIndex = tabs.indexOf(document.activeElement);
+          if (currentIndex === -1) return;
+          let targetIndex = -1;
+          if (event.key === 'ArrowRight') {
+            targetIndex = (currentIndex + 1) % tabs.length;
+          } else if (event.key === 'ArrowLeft') {
+            targetIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+          } else if (event.key === 'Home') {
+            targetIndex = 0;
+          } else if (event.key === 'End') {
+            targetIndex = tabs.length - 1;
+          }
+          if (targetIndex !== -1) {
+            event.preventDefault();
+            selectTab(tabs[targetIndex], { focus: true });
+          }
+        });
+      }
+
+      // Sync tab selection if browser Find-in-Page reveals content inside a hidden="until-found" panel
+      for (const [tabId, panel] of panels.entries()) {
+        panel?.addEventListener('beforematch', () => {
+          selectTab(document.getElementById(tabId), { scroll: false });
+        });
+      }
+
+      // OS & WeChat detection
+      const ua = navigator.userAgent || '';
+      const params = new URLSearchParams(window.location.search);
+      const osOverride = (params.get('os') || '').toLowerCase();
+      const detectedOsEl = document.getElementById('detected-os');
+      const wechatEl = document.getElementById('wechat-notice');
+
+      const isAndroid = osOverride === 'android' || (osOverride !== 'ios' && /android/i.test(ua));
+      const isIOS = osOverride === 'ios' || (!isAndroid && /iphone|ipad|ipod/i.test(ua));
+
+      if (isAndroid) {
+        selectTab(document.getElementById('tab-android'), { scroll: false });
+        if (detectedOsEl) detectedOsEl.textContent = '已识别：Android 设备';
+      } else if (isIOS) {
+        selectTab(document.getElementById('tab-ios'), { scroll: false });
+        if (detectedOsEl) detectedOsEl.textContent = '已识别：iPhone / iOS 设备';
+      } else {
+        if (detectedOsEl) detectedOsEl.textContent = '通用视图（可切换 iOS / 安卓）';
+      }
+
+      if (/MicroMessenger/i.test(ua) && wechatEl) {
+        wechatEl.hidden = false;
+      }
+
+      // Exclusive <details> fallback only if browser supports details.name? (Here accordions are independent, not exclusive.)
+
+      // Copy button implementation (following copy-button guidance)
+      const copyTimers = new WeakMap();
+      let lastMessage = '';
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement('textarea'), { value: text });
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand('copy');
+        } finally {
+          field.remove();
+          previousFocus?.focus?.({ preventScroll: true });
+        }
+      }
+
+      function reportCopy(button, ok) {
+        const tip = button.nextElementSibling;
+        if (!tip) return;
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute('data-copied');
+        button.removeAttribute('data-failed');
+
+        let message = ok ? '已复制' : '复制失败，请长按上方地址复制';
+        if (message === lastMessage) message += '\u00A0';
+        lastMessage = message;
+
+        tip.textContent = '';
+        void button.offsetWidth;
+        button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+        requestAnimationFrame(() => {
+          tip.textContent = message;
+        });
+
+        copyTimers.set(
+          button,
+          setTimeout(() => {
+            button.removeAttribute('data-copied');
+            button.removeAttribute('data-failed');
+            tip.textContent = '';
+          }, 2000)
+        );
+      }
+
+      async function copyTarget(button, target) {
+        const text = target.matches('input, textarea')
+          ? target.value
+          : (target.innerText || target.textContent || '').trim();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          reportCopy(button, true);
+        } catch {
+          if (legacyCopy(text)) {
+            reportCopy(button, true);
+          } else {
+            reportCopy(button, false);
+          }
+        }
+      }
+
+      if ('CommandEvent' in window) {
+        document.addEventListener(
+          'command',
+          (event) => {
+            if (event.command === '--copy' && event.source && event.target) {
+              copyTarget(event.source, event.target);
+            }
+          },
+          true
+        );
+      } else {
+        document.addEventListener('click', (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const targetId = button.getAttribute('commandfor');
+          const target = targetId ? document.getElementById(targetId) : null;
+          if (target) copyTarget(button, target);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
